@@ -1,25 +1,42 @@
-import logo from './logo.svg';
-import './App.css';
+import { useEffect, useState } from "react";
 
-function App() {
+export default function App() {
+  const [apiData, setApiData] = useState(null);
+
+  useEffect(() => {
+    const carregarDados = async () => {
+      try {
+        const resposta = await fetch(
+          "https://projeto-api-express.onrender.com"
+        );
+
+        const dados = await resposta.json();
+        setApiData(dados);
+      } catch (erro) {
+        console.error("Erro ao buscar API:", erro);
+      }
+    };
+
+    carregarDados();
+  }, []);
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div style={{ padding: "20px" }}>
+      <h1>Consumindo API Express</h1>
+
+      {apiData ? (
+        <>
+          <p>
+            <strong>Data:</strong> {apiData.date}
+          </p>
+
+          <p>
+            <strong>Status:</strong> {apiData.status}
+          </p>
+        </>
+      ) : (
+        <p>Carregando...</p>
+      )}
     </div>
   );
 }
-
-export default App;

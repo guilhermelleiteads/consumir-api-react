@@ -1,70 +1,62 @@
-# Getting Started with Create React App
+// 1. Importa as ferramentas (Hooks) do React que ajudam a controlar o estado e o ciclo de vida
+import { useEffect, useState } from "react";
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+// 2. Cria a função principal do seu componente, chamada "App"
+export default function App() {
+  // 3. Cria uma caixinha de memória (estado) chamada "apiData" para guardar os dados da API.
+  // Ela começa valendo "null" (vazia) porque a API ainda não foi chamada.
+  const [apiData, setApiData] = useState(null);
 
-## Available Scripts
+  // 4. O useEffect avisa o React: "Assim que essa tela carregar, execute o código aqui de dentro"
+  useEffect(() => {
+    
+    // 5. Cria uma função especial (async) que consegue esperar por respostas da internet
+    const carregarDados = async () => {
+      try {
+        // 6. O "fetch" vai até o site da API e o "await" faz o código esperar a resposta chegar
+        const resposta = await fetch(
+          "https://projeto-api-express.onrender.com"
+        );
 
-In the project directory, you can run:
+        // 7. Transforma a resposta do site em um formato de texto que o JavaScript entende (JSON)
+        const dados = await resposta.json();
+        
+        // 8. Guarda esses dados dentro da caixinha "apiData" que criamos lá em cima
+        setApiData(dados);
+        
+      } catch (erro) {
+        // 9. Se a internet cair ou o site der erro, essa parte captura o problema e avisa no console
+        console.error("Erro ao buscar API:", erro);
+      }
+    };
 
-### `npm start`
+    // 10. Executa a função que acabamos de criar para buscar os dados
+    carregarDados();
+    
+  // 11. O "[]" vazio no final diz: "Só rode esse useEffect UMA vez", quando a tela abrir
+  }, []);
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+  // 12. Aqui começa a parte visual que o usuário vai ver na tela (HTML/JSX)
+  return (
+    <div style={{ padding: "20px" }}>
+      <h1>Consumindo API Express</h1>
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+      {/* 13. Pergunta: "Já temos dados na caixinha apiData?" */}
+      {apiData ? (
+        // 14. SE SIM (Temos dados): Mostra a Data e o Status que vieram da API
+        <>
+          <p>
+            <strong>Data:</strong> {apiData.date}
+          </p>
 
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+          <p>
+            <strong>Status:</strong> {apiData.status}
+          </p>
+        </>
+      ) : (
+        // 15. SE NÃO (Ainda está vazio): Mostra a mensagem "Carregando..." na tela
+        <p>Carregando...</p>
+      )}
+    </div>
+  );
+}
